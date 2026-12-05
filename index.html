@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Canção & Nome — Mesa</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Ctext y='8.5' font-size='9'%3E🎶%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c1224;--cd:#151e38;--cd2:#1b2646;--g:#c9a24a;--g2:#e3c775;--tx:#ece5d3;--mu:#9aa3bd;--rd:#d0605a;--gn:#6bb58a;--bl:#5b8fd6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{background:radial-gradient(1200px 600px at 50% -10%,#1d2a54 0,var(--bg) 60%) fixed;color:var(--tx);font:18px/1.45 'Crimson Text',Georgia,serif;padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3,.cz{font-family:Cinzel,Georgia,serif;letter-spacing:.06em;margin:0;font-weight:700}
+button,input,select,textarea{font:inherit;color:inherit}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #c9a24a55;flex-wrap:wrap}
+header h1{font-size:19px;color:var(--g2);flex:1;min-width:150px}
+.tag{font:600 12px Cinzel,serif;letter-spacing:.1em;border:1px solid var(--g);color:var(--g2);border-radius:99px;padding:3px 10px}
+.tag.m{border-color:var(--mu);color:var(--mu)}
+main{max-width:1000px;margin:0 auto;padding:16px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0a0f1fee;border-top:1px solid #c9a24a66;padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{flex:1;background:none;border:0;padding:13px 4px;font:600 13px Cinzel,serif;letter-spacing:.08em;color:var(--mu);cursor:pointer}
+nav button.on{color:var(--g2);box-shadow:inset 0 3px 0 var(--g)}
+.card{background:var(--cd);border:1px solid #c9a24a33;border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:15px;color:var(--g2);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #c9a24a44}
+.grid{display:grid;gap:14px}
+@media(min-width:860px){.g2{grid-template-columns:340px 1fr;align-items:start}.g3{grid-template-columns:repeat(2,1fr)}nav{position:static;border:0;background:none;justify-content:center;gap:6px;padding:8px 16px 0}nav button{flex:0 0 auto;padding:10px 22px}body{padding-bottom:20px}}
+label{display:block;font-size:14px;color:var(--mu);margin:8px 0 3px}
+input,select,textarea{width:100%;background:#0c1224;border:1px solid #c9a24a55;border-radius:9px;padding:9px 11px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--g);outline-offset:1px}
+.row{display:flex;gap:8px;align-items:end}.row>*{flex:1}
+.btn{background:linear-gradient(#d9b45a,#b8912f);color:#1a1405;border:0;border-radius:10px;padding:10px 16px;font:700 14px Cinzel,serif;letter-spacing:.07em;cursor:pointer;width:100%}
+.btn.s{background:var(--cd2);color:var(--tx);border:1px solid #c9a24a66}
+.btn.sm{width:auto;padding:5px 11px;font-size:13px}
+.mini{width:34px;height:34px;border-radius:9px;border:1px solid #c9a24a77;background:var(--cd2);cursor:pointer;font:700 18px Cinzel}
+.bar{height:11px;border-radius:9px;background:#0c1224;overflow:hidden;border:1px solid #ffffff1a}.bar i{display:block;height:100%;transition:width .3s}
+.vs{display:flex;align-items:center;gap:8px;margin:7px 0}.vs b{width:44px;font:600 12px Cinzel;letter-spacing:.08em;color:var(--mu)}.vs .bar{flex:1}.vs span{min-width:46px;text-align:center}
+.log{max-height:60vh;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.ent{border-left:3px solid var(--g);background:#0c122488;padding:6px 10px;border-radius:0 9px 9px 0;font-size:17px}
+.ent small{color:var(--mu);display:block;font-size:13px}.ent.ok{border-color:var(--gn)}.ent.bad{border-color:var(--rd)}.ent.dano{border-color:var(--bl)}
+.crit{color:var(--g2);font-weight:700}.fail{color:var(--rd);font-weight:700}
+.ins{color:var(--rd);font:700 12px Cinzel;border:1px solid var(--rd);border-radius:99px;padding:2px 9px;margin-left:6px}
+.at{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}.at div{background:#0c1224;border:1px solid #c9a24a44;border-radius:10px;padding:6px 2px}.at b{font:700 20px Cinzel;display:block;color:var(--g2)}.at small{font-size:12px;color:var(--mu)}
+.at .row{justify-content:center;gap:3px}.at .mini{width:26px;height:26px;font-size:14px}
+.hb{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+.mu{color:var(--mu)}.err{color:var(--rd)}.hero{text-align:center;padding:30px 10px 10px}.hero h1{font-size:30px;color:var(--g2)}.hero p{font-style:italic;color:var(--mu);margin:8px 0 0}
+</style></head><body><div id="app"></div>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import {getFirestore,doc,setDoc,updateDoc,onSnapshot,collection,query,orderBy,limit} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {FIREBASE} from './firebase-config.js';
+const $=(s)=>document.querySelector(s);
+function h(t,a={},...k){const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x=='class')e.className=v;else if(x.startsWith('on'))e[x]=v;else if(v!==false&&v!=null)e.setAttribute(x,v)}for(const c of k.flat(9))if(c!=null&&c!==false)e.append(c.nodeType?c:document.createTextNode(c));return e}
+const AT=[['esp','Esperteza'],['pre','Presença'],['von','Vontade'],['des','Destreza'],['fis','Físico']];
+const HB=['Música','Simpatia','Alquimia','Retórica','Furtividade','Sobrevivência','Combate','Percepção'];
+const NV=['—','Iniciante +1','Adepto +2','Especialista +3','Mestre +4'],CUS=[0,1,2,4,7];
+const rid=(n=6)=>Array.from({length:n},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
+let DB=1,uid=localStorage.cn_uid||(localStorage.cn_uid=rid(10)),S={tab:'mesa',mesa:null,fichas:[],log:[],code:'',nome:'',err:'',roll:{a:'esp',h:'',m:'',dt:''},subs:[]};
+/* ---- armazenamento: Firebase Firestore ---- */
+const cfgOk=!String(FIREBASE.apiKey).startsWith('COLE');let db=null;if(cfgOk)db=getFirestore(initializeApp(FIREBASE));
+const sub=(c,cb,n)=>onSnapshot(n?query(collection(db,c),orderBy('t','desc'),limit(n)):collection(db,c),s=>cb(s.docs.map(d=>({id:d.id,...d.data()}))),()=>cb([]));
+const subDoc=(p,cb)=>onSnapshot(doc(db,p),s=>cb(s.exists()?s.data():null),()=>cb(null));
+const put=(p,d)=>setDoc(doc(db,p),d);
+const patch=(p,d)=>updateDoc(doc(db,p),d);
+function expo(){const c=S.code,o={[P(c)]:S.mesa};S.fichas.forEach(f=>{const{id,...d}=f;o[P(c)+'/fichas/'+id]=d});S.log.forEach(e=>{const{id,...d}=e;o[P(c)+'/log/'+id]=d});
+ const a=h('a',{href:URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'})),download:'mesa-'+c+'.json'});document.body.append(a);a.click();a.remove()}
+function impo(){const i=h('input',{type:'file',accept:'.json',onchange:async()=>{const o=JSON.parse(await i.files[0].text());for(const k in o)if(/^mesas\/[A-Z0-9]{3,8}(\/(fichas|log)\/[\w-]+)?$/.test(k))await put(k,o[k])}});i.click()}
+/* ---- regras ---- */
+const P=c=>'mesas/'+c;
+const gm=()=>S.mesa&&S.mesa.gm===uid, myF=()=>S.fichas.find(f=>f.id==uid);
+const vm=f=>5+(f.attr.fis||0), fm=f=>5+(f.attr.von||0);
+const spent=f=>Object.values(f.attr).reduce((a,b)=>a+b,0), cost=f=>Object.values(f.hab).reduce((a,b)=>a+CUS[b||0],0);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function addLog(txt,k='',c=''){return put(P(S.code)+'/log/'+Date.now()+'_'+rid(3),{t:Date.now(),txt,k,c})}
+function adjust(f,key,d){const mx=key=='vida'?vm(f):fm(f),a=f[key],b=clamp(a+d,0,mx);if(a==b)return;
+ patch(P(S.code)+'/fichas/'+f.id,{[key]:b,...(key=='foco'?(b==0&&f.ins==null?{ins:0}:b>0&&f.ins!=null?{ins:null}:{}):{})});addLog(`${f.nome}: ${key=='vida'?'Vida':'Foco'} ${a} → ${b}`+(key=='foco'&&b==0?' — INSANIDADE':''),'dano');}
+function turno(f){const n=(f.ins||0)+1,m={3:'Trauma Temporário',7:'Trauma Recorrente',15:'COLAPSO TOTAL — morte'};setF(f,{ins:n});addLog(`${f.nome}: ${n} turno(s) em Insanidade`+(m[n]?' — '+m[n]:''),'dano','bad')}
+function setF(f,d){patch(P(S.code)+'/fichas/'+f.id,d)}
+function rolar(){const f=myF(),r=S.roll,a=f&&r.a?f.attr[r.a]||0:0,hb=f&&r.h!==''?f.hab[r.h]||0:0,m=+r.m||0,dt=r.dt===''?null:+r.dt;
+ const d=1+Math.random()*12|0,tot=d+a+hb+m;let res='',c='';
+ if(d==12){res='SUCESSO CRÍTICO';c='ok'}else if(d==1){res='FALHA CRÍTICA';c='bad'}
+ else if(dt!=null){res=tot>=dt?'Sucesso':tot>=dt-2?'Sucesso parcial':'Falha';c=tot>=dt?'ok':tot>=dt-2?'':'bad'}
+ const lbl=[r.a&&AT.find(x=>x[0]==r.a)[1],r.h!==''&&r.h].filter(Boolean).join(' + ')||'dado livre';
+ addLog(`${f?f.nome:'Cronista'} rolou ${lbl}: 1d12 (${d})${a?' + '+a:''}${hb?' + '+hb:''}${m?(m>0?' + ':' − ')+Math.abs(m):''} = ${tot}${dt!=null?' (DT '+dt+')':''}${res?' — '+res:''}`,'roll',c)}
+/* ---- fluxo ---- */
+function enter(code,create,mesaNome){S.subs.forEach(u=>u&&u());S.subs=[];S.code=code;S.mesa=null;let first=true;
+ const go=()=>{localStorage.cn_s=JSON.stringify({nome:S.nome,code});S.subs.push(
+  subDoc(P(code),m=>{if(first){first=false;if(!m){S.err='Mesa não encontrada.';S.code='';S.subs.forEach(u=>u&&u());S.subs=[];return render()}}S.mesa=m;render()}),
+  sub(P(code)+'/fichas',a=>{S.fichas=a;render()}),
+  sub(P(code)+'/log',a=>{S.log=a.sort((x,y)=>y.t-x.t);render()},80))};
+ if(create)Promise.resolve(put(P(code),{nome:mesaNome||'Mesa sem nome',gm:uid,sessoes:[],criado:Date.now()})).then(go);else go()}
+function sair(){S.subs.forEach(u=>u&&u());S.subs=[];S.code='';S.mesa=null;S.fichas=[];S.log=[];delete localStorage.cn_s;render()}
+/* ---- telas ---- */
+function entrada(){let n=h('input',{value:S.nome,placeholder:'Seu nome',maxlength:30}),c=h('input',{placeholder:'Código da mesa (5 letras)',maxlength:8}),mn=h('input',{placeholder:'Nome da nova mesa',maxlength:40});
+ const nm=()=>{S.nome=n.value.trim();if(!S.nome){S.err='Diga seu nome primeiro.';render();return false}return true};
+ return h('main',{},h('div',{class:'hero'},h('h1',{},'Canção & Nome'),h('p',{},'Todas as histórias são verdadeiras em algum nível.')),
+  h('div',{class:'grid g2',style:'grid-template-columns:repeat(auto-fit,minmax(280px,1fr))'},
+   h('div',{class:'card'},h('h2',{},'Entrar como Jogador'),h('label',{},'Seu nome'),n,h('label',{},'Código da mesa'),c,h('p',{class:'err'},S.err),h('button',{class:'btn',onclick:()=>{if(nm()&&c.value.trim()){S.err='';enter(c.value.trim().toUpperCase())}}},'Entrar')),
+   h('div',{class:'card'},h('h2',{},'Mestrar uma Mesa (Cronista)'),h('label',{},'Nome da mesa'),mn,h('p',{class:'mu',style:'font-size:15px'},'Você recebe um código para os jogadores entrarem.'),h('button',{class:'btn',onclick:()=>{if(nm())enter(rid(5),true,mn.value.trim())}},'Criar mesa'))),
+  h('p',{class:'mu',style:'text-align:center;font-size:15px'},'Todos na mesa veem tudo em tempo real.'))}
+function barra(f,key,cor){const mx=key=='vida'?vm(f):fm(f),pode=gm()||f.id==uid;
+ return h('div',{class:'vs'},h('b',{},key=='vida'?'VIDA':'FOCO'),pode&&h('button',{class:'mini',onclick:()=>adjust(f,key,-1)},'−'),h('div',{class:'bar'},h('i',{style:`width:${f[key]/mx*100}%;background:${cor}`})),h('span',{},f[key]+'/'+mx),pode&&h('button',{class:'mini',onclick:()=>adjust(f,key,1)},'+'))}
+function cartao(f){const mx=fm(f);return h('div',{class:'card'},h('h2',{},f.nome,f.ins!=null&&h('span',{class:'ins'},'INSANIDADE · '+f.ins+' t')),
+ h('div',{class:'mu',style:'font-size:14px'},(f.jog||'')+(f.id==uid?' (você)':'')),barra(f,'vida','var(--rd)'),barra(f,'foco','var(--bl)'),
+ (gm()&&f.ins!=null)&&h('input',{placeholder:'Trauma (temporário aos 3 turnos, recorrente aos 7)',value:(f.ins>=7?f.tr:f.tt)||'',style:'margin-top:6px',onchange:e=>setF(f,{[f.ins>=7?'tr':'tt']:e.target.value})}),f.tt&&h('div',{class:'mu',style:'font-size:14px'},'TT: '+f.tt+(f.tr?' · TR: '+f.tr:'')),gm()&&h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'btn s sm',onclick:()=>{setF(f,{foco:fm(f),ins:null});addLog(`${f.nome} descansou a noite: Foco restaurado`,'dano')}},'Noite'),h('button',{class:'btn s sm',onclick:()=>{const n=Math.min(fm(f),f.foco+Math.ceil(fm(f)/2));setF(f,{foco:n,ins:n>0?null:f.ins});addLog(`${f.nome} fez uma pausa: Foco ${f.foco} → ${n}`,'dano')}},'Pausa'),f.ins!=null&&h('button',{class:'btn s sm',onclick:()=>turno(f)},'+ Turno')))}
+function rolador(){const f=myF(),r=S.roll,sel=(k,opts,v)=>h('select',{onchange:e=>S.roll[k]=e.target.value},opts.map(([a,b])=>h('option',{value:a,selected:a==v},b)));
+ return h('div',{class:'card'},h('h2',{},'Rolar 1d12'),
+  h('label',{},'Atributo'),sel('a',[['','Nenhum'],...AT],r.a),h('label',{},'Habilidade'),sel('h',[['','Nenhuma'],...HB.map(x=>[x,x+(f&&f.hab[x]?' ('+NV[f.hab[x]].split(' ')[1]+')':'')])],r.h),
+  h('div',{class:'row'},h('div',{},h('label',{},'Modificador'),h('input',{type:'number',value:r.m,oninput:e=>r.m=e.target.value,placeholder:'0'})),h('div',{},h('label',{},'DT (opcional)'),h('input',{type:'number',value:r.dt,oninput:e=>r.dt=e.target.value,placeholder:'—'}))),
+  h('div',{style:'margin-top:12px'},h('button',{class:'btn',onclick:rolar},'Rolar')))}
+function registro(){return h('div',{class:'card'},h('h2',{},'Registro da Mesa'),h('div',{class:'log'},S.log.length?S.log.map(e=>h('div',{class:'ent '+(e.c||e.k)},e.txt,h('small',{},new Date(e.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})))):h('p',{class:'mu'},'Nenhum registro ainda. Role os dados!')))}
+function ficha(){const f=myF(),e=ficha0();return f?h('div',{},e,extra(f)):e}
+function ficha0(){const f=myF();if(!f)return h('div',{class:'card'},h('h2',{},'Sua ficha'),h('p',{},'Você ainda não tem personagem nesta mesa.'),
+  h('label',{},'Nome do personagem'),(()=>{const i=h('input',{maxlength:30});return h('div',{},i,h('div',{style:'margin-top:12px'},h('button',{class:'btn',onclick:()=>{if(!i.value.trim())return;const a={esp:1,pre:1,von:1,des:1,fis:1};put(P(S.code)+'/fichas/'+uid,{nome:i.value.trim(),jog:S.nome,attr:a,hab:{},vida:6,foco:6});addLog(i.value.trim()+' entrou na mesa','sys')}},'Criar ficha')))})());
+ const lim=spent(f)>10||cost(f)>10;
+ return h('div',{class:'card'},h('h2',{},f.nome),barra(f,'vida','var(--rd)'),barra(f,'foco','var(--bl)'),
+  h('h2',{style:'margin-top:16px'},`Atributos — ${10-spent(f)} pontos livres`),
+  h('div',{class:'at'},AT.map(([k,n])=>h('div',{},h('small',{},n),h('b',{},f.attr[k]),h('div',{class:'row'},h('button',{class:'mini',onclick:()=>chAt(f,k,-1)},'−'),h('button',{class:'mini',onclick:()=>chAt(f,k,1)},'+'))))),
+  h('h2',{style:'margin-top:16px'},`Habilidades — ${10-cost(f)} pontos livres`),
+  lim&&h('p',{class:'err',style:'font-size:15px'},'Pontos acima do limite inicial (os marcos da campanha podem permitir).'),
+  h('div',{class:'hb'},HB.map(x=>h('div',{},h('label',{},x),h('select',{onchange:e=>setF(f,{hab:{...f.hab,[x]:+e.target.value}})},NV.map((n,i)=>h('option',{value:i,selected:(f.hab[x]||0)==i},n)))))))}
+const WP=[['Improvisada',2,0],['Arma curta',4,3],['Arma longa',6,4],['Longo alcance',8,4],['Arma pesada',8,5]],LAD=[2,4,6,8,10,12];
+const EQ={'Escudo pequeno':[1,0,0],'Escudo médio':[1,2,-2],'Escudo grande':[2,3,-3],'Armadura leve':[1,1,0],'Armadura média':[1,2,-2],'Armadura pesada':[2,3,-3]};
+const eqv=(f,i)=>[(f.eq||{}).esc,(f.eq||{}).arm].reduce((a,n)=>a+(EQ[n]?EQ[n][i]:0),0),d12=()=>1+Math.random()*12|0,dn=n=>1+Math.random()*n|0;
+function extra(f){const sl=(k,ls)=>h('select',{onchange:e=>setF(f,{eq:{...(f.eq||{}),[k]:e.target.value}})},['',...ls].map(x=>h('option',{value:x,selected:(f.eq||{})[k]==x},x||'—')));
+ const ta=(k,l)=>[h('label',{},l),h('textarea',{rows:2,onchange:e=>setF(f,{[k]:e.target.value})},f[k]||'')];
+ return h('div',{class:'card'},h('h2',{},'Equipamento e notas'),h('label',{},'Escudo'),sl('esc',['Escudo pequeno','Escudo médio','Escudo grande']),h('label',{},'Armadura'),sl('arm',['Armadura leve','Armadura média','Armadura pesada']),
+  h('p',{class:'mu',style:'font-size:15px'},`Defender +${eqv(f,0)} · RD ${eqv(f,1)} · Destreza ${eqv(f,2)}`),ta('vant','Vantagens'),ta('desv','Desvantagens'),ta('def','Deficiências físicas'))}
+S.cb={a:'',t:'',w:2,at:'fis',r:'e',m:''};
+function iniRoll(){const m=S.mesa.ini||{},l=S.fichas.map(f=>({n:f.nome,v:d12()+f.attr.des+eqv(f,2)})).concat((m.npc||[]).map(n=>({n:n.n,v:d12()+n.b}))).sort((a,b)=>b.v-a.v);
+ patch(P(S.code),{ini:{l,t:0,r:1,npc:m.npc||[]}});addLog('Iniciativa: '+l.map(x=>x.n+' '+x.v).join(' › '),'roll')}
+function iniNext(){const i=S.mesa.ini;let t=i.t+1,r=i.r;if(t>=i.l.length){t=0;r++}patch(P(S.code),{ini:{...i,t,r}})}
+function atacar(){const c=S.cb,A=S.fichas.find(f=>f.id==c.a),T=S.fichas.find(f=>f.id==c.t);if(!A||!T||A==T)return;
+ const w=WP[c.w],at=A.attr[c.at]+(A.hab.Combate||0)+(+c.m||0),ra=d12(),ta=ra+at,r=c.r,dr=d12();let dv,lab,pct,ref=0,ct='';
+ if(r=='e'){dv=dr+T.attr.des+eqv(T,2);lab='Esquivar';pct=ta>dv?1:0}
+ else if(r=='c'){dv=dr+Math.max(T.attr.fis,T.attr.des)+(T.hab.Combate||0);lab='Contra-atacar';pct=ta>=dv?1:0;if(!pct)ct=' — o contra-ataque vence'}
+ else{dv=dr+T.attr.fis+eqv(T,0);lab='Defender';const x=dv-ta;pct=x<=-2?1:x==-1?.25:x==0?.5:x==1?.75:0;ref=x>=2}
+ let fc=w[1];const i=LAD.indexOf(fc);if(w[2]&&A.attr.fis>=w[2]&&i<5)fc=LAD[i+1];
+ const dd=dn(fc),bruto=Math.floor(dd*pct),dano=pct?Math.max(0,bruto-eqv(T,1)):0;
+ addLog(`${A.nome} ataca ${T.nome} (${w[0]}, d${fc}): ataque ${ra}+${at}=${ta} × ${lab} ${dr}+${dv-dr}=${dv} — dano ${dd}${pct&&pct<1?' ×'+pct*100+'%':''}${eqv(T,1)&&pct?' − RD '+eqv(T,1):''} = ${ref?'refletido '+dd:dano}${ct}`,'roll',dano||ref?'bad':'ok');
+ if(ref)adjust(A,'vida',-dd);else if(dano)adjust(T,'vida',-dano)}
+function combate(){const m=S.mesa,i=m.ini||{l:[],t:0,r:1,npc:[]},c=S.cb,so=(k,ls,v)=>h('select',{onchange:e=>c[k]=e.target.value},ls.map(([a,b])=>h('option',{value:a,selected:a==v},b)));
+ const fl=[['','—'],...S.fichas.map(f=>[f.id,f.nome])];let nn=h('input',{placeholder:'Nome do inimigo'}),nb=h('input',{type:'number',placeholder:'Bônus (Destreza)'});
+ return h('div',{class:'grid g2'},h('div',{class:'card'},h('h2',{},'Iniciativa — rodada '+(i.r||1)),i.l.length?i.l.map((x,k)=>h('div',{class:'ent'+(k==i.t?' ok':'')},(k==i.t?'▶ ':'')+x.n+' — '+x.v)):h('p',{class:'mu'},'Nenhuma iniciativa rolada.'),
+  gm()&&h('div',{style:'margin-top:10px'},h('div',{class:'row'},h('button',{class:'btn sm',onclick:iniRoll},'Rolar (1d12 + Destreza)'),h('button',{class:'btn s sm',onclick:()=>i.l.length&&iniNext()},'Próximo')),h('label',{},'Adicionar inimigo'),h('div',{class:'row'},nn,nb,h('button',{class:'btn s sm',onclick:()=>nn.value&&patch(P(S.code),{ini:{...i,npc:[...(i.npc||[]),{n:nn.value,b:+nb.value||0}]}})},'+')),(i.npc||[]).length>0&&h('button',{class:'btn s sm',style:'margin-top:8px',onclick:()=>patch(P(S.code),{ini:{l:[],t:0,r:1,npc:[]}})},'Limpar tudo'))),
+  gm()?h('div',{class:'card'},h('h2',{},'Ataque'),h('label',{},'Atacante'),so('a',fl,c.a),h('label',{},'Alvo'),so('t',fl,c.t),h('label',{},'Arma'),so('w',WP.map((w,k)=>[k,w[0]+' (d'+w[1]+')']),c.w),h('label',{},'Atributo do ataque'),so('at',[['fis','Físico'],['des','Destreza']],c.at),
+   h('label',{},'Reação do alvo'),so('r',[['e','Esquivar (Destreza)'],['c','Contra-atacar'],['d','Defender (Físico)']],c.r),h('label',{},'Modificador'),h('input',{type:'number',value:c.m,oninput:e=>c.m=e.target.value}),h('div',{style:'margin-top:12px'},h('button',{class:'btn',onclick:atacar},'Resolver ataque'))):registro())}
+function chAt(f,k,d){const v=clamp(f.attr[k]+d,1,5);if(v==f.attr[k])return;const a={...f.attr,[k]:v};const o={attr:a};
+ o.vida=Math.min(f.vida,5+a.fis);o.foco=Math.min(f.foco,5+a.von);setF(f,o)}
+function sessoes(){const ss=(S.mesa.sessoes||[]).slice().sort((a,b)=>(a.d||'')>(b.d||'')?1:-1);let t=h('input',{placeholder:'Título da sessão'}),d=h('input',{type:'datetime-local'}),n=h('textarea',{rows:2,placeholder:'Notas, local, resumo…'});
+ const save=a=>patch(P(S.code),{sessoes:a});
+ return h('div',{class:'grid g3'},h('div',{},h('div',{class:'card'},h('h2',{},'Sessões'),ss.length?ss.map(s=>h('div',{class:'ent'},h('b',{},s.t),h('small',{},s.d?new Date(s.d).toLocaleString('pt-BR',{dateStyle:'full',timeStyle:'short'}):'Sem data'),s.n&&h('div',{},s.n),gm()&&h('button',{class:'btn s sm',style:'margin-top:6px',onclick:()=>save((S.mesa.sessoes||[]).filter(x=>x.id!=s.id))},'Remover'))):h('p',{class:'mu'},'Nenhuma sessão marcada.'))),
+  gm()&&h('div',{class:'card'},h('h2',{},'Marcar nova sessão'),t,h('label',{},'Data e hora'),d,h('label',{},'Notas'),n,h('div',{style:'margin-top:12px'},h('button',{class:'btn',onclick:()=>{if(t.value.trim())save([...(S.mesa.sessoes||[]),{id:rid(),t:t.value.trim(),d:d.value,n:n.value.trim()}])}},'Adicionar'))))}
+function app(){const T=[['mesa','Mesa'],['ficha','Ficha'],['jog','Jogadores'],['cb','Combate'],['ses','Sessões']];
+ const body=S.tab=='mesa'?h('div',{class:'grid g2'},rolador(),registro()):S.tab=='ficha'?ficha():S.tab=='cb'?combate():S.tab=='jog'?h('div',{class:'grid g3'},S.fichas.length?S.fichas.map(cartao):h('p',{class:'mu'},'Ainda não há personagens na mesa.')):sessoes();
+ return h('div',{},h('header',{},h('h1',{},S.mesa.nome),h('span',{class:'tag'},gm()?'CRONISTA':'JOGADOR'),h('span',{class:'tag',title:'Código da mesa'},'MESA '+S.code),h('span',{class:'tag m'},DB?'SINCRONIZADO':'LOCAL'),gm()&&h('button',{class:'btn s sm',onclick:expo},'Exportar'),gm()&&h('button',{class:'btn s sm',onclick:impo},'Importar'),h('button',{class:'btn s sm',onclick:sair},'Sair')),
+  h('nav',{},T.map(([k,n])=>h('button',{class:S.tab==k?'on':'',onclick:()=>{S.tab=k;render()}},n))),h('main',{},body))}
+function render(){const y=scrollY,a=document.activeElement,keep=a&&(a.tagName=='INPUT'||a.tagName=='TEXTAREA');if(keep&&a.dataset&&0)return;
+ const r=$('#app');r.replaceChildren(S.code&&S.mesa?app():S.code?h('main',{},h('p',{class:'mu'},'Conectando à mesa…')):entrada());scrollTo(0,y)}
+if(!cfgOk)document.getElementById('app').append(h('main',{},h('div',{class:'card'},h('h2',{},'Falta configurar o Firebase'),h('p',{},'Abra o arquivo firebase-config.js e cole os dados do seu projeto Firebase (veja o passo a passo no README).'))));else try{const s0=JSON.parse(localStorage.cn_s||'null');if(s0&&s0.code){S.nome=s0.nome;enter(s0.code)}else render()}catch(e){render()}
+</script></body></html>
