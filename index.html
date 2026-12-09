@@ -39,11 +39,12 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--g);outline-offse
 .at{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}.at div{background:#0c1224;border:1px solid #c9a24a44;border-radius:10px;padding:6px 2px}.at b{font:700 20px Cinzel;display:block;color:var(--g2)}.at small{font-size:12px;color:var(--mu)}
 .at .row{justify-content:center;gap:3px}.at .mini{width:26px;height:26px;font-size:14px}
 .hb{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+.cz{font:700 20px Cinzel,serif;color:var(--g2)}
 .mu{color:var(--mu)}.err{color:var(--rd)}.hero{text-align:center;padding:30px 10px 10px}.hero h1{font-size:30px;color:var(--g2)}.hero p{font-style:italic;color:var(--mu);margin:8px 0 0}
 </style></head><body><div id="app"></div>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import {getFirestore,doc,setDoc,updateDoc,onSnapshot,collection,query,orderBy,limit} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {getFirestore,doc,setDoc,updateDoc,onSnapshot,collection,query,orderBy,limit,deleteDoc} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import {FIREBASE} from './firebase-config.js';
 const $=(s)=>document.querySelector(s);
 function h(t,a={},...k){const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x=='class')e.className=v;else if(x.startsWith('on'))e[x]=v;else if(v!==false&&v!=null)e.setAttribute(x,v)}for(const c of k.flat(9))if(c!=null&&c!==false)e.append(c.nodeType?c:document.createTextNode(c));return e}
@@ -56,22 +57,27 @@ let DB=1,uid=localStorage.cn_uid||(localStorage.cn_uid=rid(10)),S={tab:'mesa',me
 const cfgOk=!String(FIREBASE.apiKey).startsWith('COLE');let db=null;if(cfgOk)db=getFirestore(initializeApp(FIREBASE));
 const sub=(c,cb,n)=>onSnapshot(n?query(collection(db,c),orderBy('t','desc'),limit(n)):collection(db,c),s=>cb(s.docs.map(d=>({id:d.id,...d.data()}))),()=>cb([]));
 const subDoc=(p,cb)=>onSnapshot(doc(db,p),s=>cb(s.exists()?s.data():null),()=>cb(null));
-const put=(p,d)=>setDoc(doc(db,p),d);
-const patch=(p,d)=>updateDoc(doc(db,p),d);
+function toast(m){const e=h('div',{style:'position:fixed;left:12px;right:12px;bottom:84px;background:#7a1f1f;border:1px solid #d0605a;padding:10px 14px;border-radius:10px;z-index:9'},m);document.body.append(e);setTimeout(()=>e.remove(),7000)}
+const er=e=>toast('Erro ao salvar: '+(e.code||e.message));
+const put=(p,d)=>setDoc(doc(db,p),d).catch(er);
+const patch=(p,d)=>updateDoc(doc(db,p),d).catch(er);
+const del=p=>deleteDoc(doc(db,p)).catch(er);
 function expo(){const c=S.code,o={[P(c)]:S.mesa};S.fichas.forEach(f=>{const{id,...d}=f;o[P(c)+'/fichas/'+id]=d});S.log.forEach(e=>{const{id,...d}=e;o[P(c)+'/log/'+id]=d});
  const a=h('a',{href:URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'})),download:'mesa-'+c+'.json'});document.body.append(a);a.click();a.remove()}
 function impo(){const i=h('input',{type:'file',accept:'.json',onchange:async()=>{const o=JSON.parse(await i.files[0].text());for(const k in o)if(/^mesas\/[A-Z0-9]{3,8}(\/(fichas|log)\/[\w-]+)?$/.test(k))await put(k,o[k])}});i.click()}
 /* ---- regras ---- */
 const P=c=>'mesas/'+c;
 const gm=()=>S.mesa&&S.mesa.gm===uid, myF=()=>S.fichas.find(f=>f.id==uid);
-const vm=f=>5+(f.attr.fis||0), fm=f=>5+(f.attr.von||0);
+const fp=f=>P(S.code)+(f.npc?'/npcs/':'/fichas/')+f.id,all=()=>[...S.fichas,...S.npcs],vm=f=>f.vmax||5+(f.attr.fis||0), fm=f=>5+(f.attr.von||0);
 const spent=f=>Object.values(f.attr).reduce((a,b)=>a+b,0), cost=f=>Object.values(f.hab).reduce((a,b)=>a+CUS[b||0],0);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function addLog(txt,k='',c=''){return put(P(S.code)+'/log/'+Date.now()+'_'+rid(3),{t:Date.now(),txt,k,c})}
 function adjust(f,key,d){const mx=key=='vida'?vm(f):fm(f),a=f[key],b=clamp(a+d,0,mx);if(a==b)return;
- patch(P(S.code)+'/fichas/'+f.id,{[key]:b,...(key=='foco'?(b==0&&f.ins==null?{ins:0}:b>0&&f.ins!=null?{ins:null}:{}):{})});addLog(`${f.nome}: ${key=='vida'?'Vida':'Foco'} ${a} → ${b}`+(key=='foco'&&b==0?' — INSANIDADE':''),'dano');}
+ patch(fp(f),{[key]:b,...(key=='foco'?(b==0&&f.ins==null?{ins:0}:b>0&&f.ins!=null?{ins:null}:{}):{})});addLog(`${f.nome}: ${key=='vida'?'Vida':'Foco'} ${a} → ${b}`+(key=='foco'&&b==0?' — INSANIDADE':''),'dano');}
+function upImg(f,file){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;const q=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-q)/2,(im.height-q)/2,q,q,0,0,96,96);setF(f,{img:c.toDataURL('image/jpeg',.75)})};im.src=r.result};r.readAsDataURL(file)}
+function av(f,z=40){return f.img?h('img',{src:f.img,alt:'',style:`width:${z}px;height:${z}px;border-radius:50%;object-fit:cover;border:2px solid var(--g);vertical-align:middle;margin-right:8px`}):h('span',{style:`display:inline-flex;width:${z}px;height:${z}px;border-radius:50%;background:var(--cd2);border:2px solid var(--g);align-items:center;justify-content:center;font:700 ${z*.45}px Cinzel;margin-right:8px;vertical-align:middle;color:var(--g2)`},(f.nome||'?')[0])}
 function turno(f){const n=(f.ins||0)+1,m={3:'Trauma Temporário',7:'Trauma Recorrente',15:'COLAPSO TOTAL — morte'};setF(f,{ins:n});addLog(`${f.nome}: ${n} turno(s) em Insanidade`+(m[n]?' — '+m[n]:''),'dano','bad')}
-function setF(f,d){patch(P(S.code)+'/fichas/'+f.id,d)}
+function setF(f,d){patch(fp(f),d)}
 function rolar(){const f=myF(),r=S.roll,a=f&&r.a?f.attr[r.a]||0:0,hb=f&&r.h!==''?f.hab[r.h]||0:0,m=+r.m||0,dt=r.dt===''?null:+r.dt;
  const d=1+Math.random()*12|0,tot=d+a+hb+m;let res='',c='';
  if(d==12){res='SUCESSO CRÍTICO';c='ok'}else if(d==1){res='FALHA CRÍTICA';c='bad'}
@@ -83,9 +89,10 @@ function enter(code,create,mesaNome){S.subs.forEach(u=>u&&u());S.subs=[];S.code=
  const go=()=>{localStorage.cn_s=JSON.stringify({nome:S.nome,code});S.subs.push(
   subDoc(P(code),m=>{if(first){first=false;if(!m){S.err='Mesa não encontrada.';S.code='';S.subs.forEach(u=>u&&u());S.subs=[];return render()}}S.mesa=m;render()}),
   sub(P(code)+'/fichas',a=>{S.fichas=a;render()}),
-  sub(P(code)+'/log',a=>{S.log=a.sort((x,y)=>y.t-x.t);render()},80))};
+  sub(P(code)+'/log',a=>{S.log=a.sort((x,y)=>y.t-x.t);render()},80),
+  sub(P(code)+'/npcs',a=>{S.npcs=a.map(n=>({id:n.id,npc:true,nome:n.n,attr:{des:n.des||0,fis:n.fis||0,esp:0,pre:0,von:0},hab:{Combate:n.cb||0},vida:n.vida,vmax:n.vmax,foco:0,iv:n.iv,eq:{}}));render()}))};
  if(create)Promise.resolve(put(P(code),{nome:mesaNome||'Mesa sem nome',gm:uid,sessoes:[],criado:Date.now()})).then(go);else go()}
-function sair(){S.subs.forEach(u=>u&&u());S.subs=[];S.code='';S.mesa=null;S.fichas=[];S.log=[];delete localStorage.cn_s;render()}
+function sair(){S.subs.forEach(u=>u&&u());S.subs=[];S.code='';S.mesa=null;S.fichas=[];S.log=[];S.npcs=[];delete localStorage.cn_s;render()}
 /* ---- telas ---- */
 function entrada(){let n=h('input',{value:S.nome,placeholder:'Seu nome',maxlength:30}),c=h('input',{placeholder:'Código da mesa (5 letras)',maxlength:8}),mn=h('input',{placeholder:'Nome da nova mesa',maxlength:40});
  const nm=()=>{S.nome=n.value.trim();if(!S.nome){S.err='Diga seu nome primeiro.';render();return false}return true};
@@ -96,7 +103,7 @@ function entrada(){let n=h('input',{value:S.nome,placeholder:'Seu nome',maxlengt
   h('p',{class:'mu',style:'text-align:center;font-size:15px'},'Todos na mesa veem tudo em tempo real.'))}
 function barra(f,key,cor){const mx=key=='vida'?vm(f):fm(f),pode=gm()||f.id==uid;
  return h('div',{class:'vs'},h('b',{},key=='vida'?'VIDA':'FOCO'),pode&&h('button',{class:'mini',onclick:()=>adjust(f,key,-1)},'−'),h('div',{class:'bar'},h('i',{style:`width:${f[key]/mx*100}%;background:${cor}`})),h('span',{},f[key]+'/'+mx),pode&&h('button',{class:'mini',onclick:()=>adjust(f,key,1)},'+'))}
-function cartao(f){const mx=fm(f);return h('div',{class:'card'},h('h2',{},f.nome,f.ins!=null&&h('span',{class:'ins'},'INSANIDADE · '+f.ins+' t')),
+function cartao(f){const mx=fm(f);return h('div',{class:'card'},h('h2',{},av(f),f.nome,f.ins!=null&&h('span',{class:'ins'},'INSANIDADE · '+f.ins+' t')),
  h('div',{class:'mu',style:'font-size:14px'},(f.jog||'')+(f.id==uid?' (você)':'')),barra(f,'vida','var(--rd)'),barra(f,'foco','var(--bl)'),
  (gm()&&f.ins!=null)&&h('input',{placeholder:'Trauma (temporário aos 3 turnos, recorrente aos 7)',value:(f.ins>=7?f.tr:f.tt)||'',style:'margin-top:6px',onchange:e=>setF(f,{[f.ins>=7?'tr':'tt']:e.target.value})}),f.tt&&h('div',{class:'mu',style:'font-size:14px'},'TT: '+f.tt+(f.tr?' · TR: '+f.tr:'')),gm()&&h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'btn s sm',onclick:()=>{setF(f,{foco:fm(f),ins:null});addLog(`${f.nome} descansou a noite: Foco restaurado`,'dano')}},'Noite'),h('button',{class:'btn s sm',onclick:()=>{const n=Math.min(fm(f),f.foco+Math.ceil(fm(f)/2));setF(f,{foco:n,ins:n>0?null:f.ins});addLog(`${f.nome} fez uma pausa: Foco ${f.foco} → ${n}`,'dano')}},'Pausa'),f.ins!=null&&h('button',{class:'btn s sm',onclick:()=>turno(f)},'+ Turno')))}
 function rolador(){const f=myF(),r=S.roll,sel=(k,opts,v)=>h('select',{onchange:e=>S.roll[k]=e.target.value},opts.map(([a,b])=>h('option',{value:a,selected:a==v},b)));
@@ -109,7 +116,7 @@ function ficha(){const f=myF(),e=ficha0();return f?h('div',{},e,extra(f)):e}
 function ficha0(){const f=myF();if(!f)return h('div',{class:'card'},h('h2',{},'Sua ficha'),h('p',{},'Você ainda não tem personagem nesta mesa.'),
   h('label',{},'Nome do personagem'),(()=>{const i=h('input',{maxlength:30});return h('div',{},i,h('div',{style:'margin-top:12px'},h('button',{class:'btn',onclick:()=>{if(!i.value.trim())return;const a={esp:1,pre:1,von:1,des:1,fis:1};put(P(S.code)+'/fichas/'+uid,{nome:i.value.trim(),jog:S.nome,attr:a,hab:{},vida:6,foco:6});addLog(i.value.trim()+' entrou na mesa','sys')}},'Criar ficha')))})());
  const lim=spent(f)>10||cost(f)>10;
- return h('div',{class:'card'},h('h2',{},f.nome),barra(f,'vida','var(--rd)'),barra(f,'foco','var(--bl)'),
+ return h('div',{class:'card'},h('h2',{},av(f,56),f.nome),barra(f,'vida','var(--rd)'),barra(f,'foco','var(--bl)'),
   h('h2',{style:'margin-top:16px'},`Atributos — ${10-spent(f)} pontos livres`),
   h('div',{class:'at'},AT.map(([k,n])=>h('div',{},h('small',{},n),h('b',{},f.attr[k]),h('div',{class:'row'},h('button',{class:'mini',onclick:()=>chAt(f,k,-1)},'−'),h('button',{class:'mini',onclick:()=>chAt(f,k,1)},'+'))))),
   h('h2',{style:'margin-top:16px'},`Habilidades — ${10-cost(f)} pontos livres`),
@@ -120,13 +127,10 @@ const EQ={'Escudo pequeno':[1,0,0],'Escudo médio':[1,2,-2],'Escudo grande':[2,3
 const eqv=(f,i)=>[(f.eq||{}).esc,(f.eq||{}).arm].reduce((a,n)=>a+(EQ[n]?EQ[n][i]:0),0),d12=()=>1+Math.random()*12|0,dn=n=>1+Math.random()*n|0;
 function extra(f){const sl=(k,ls)=>h('select',{onchange:e=>setF(f,{eq:{...(f.eq||{}),[k]:e.target.value}})},['',...ls].map(x=>h('option',{value:x,selected:(f.eq||{})[k]==x},x||'—')));
  const ta=(k,l)=>[h('label',{},l),h('textarea',{rows:2,onchange:e=>setF(f,{[k]:e.target.value})},f[k]||'')];
- return h('div',{class:'card'},h('h2',{},'Equipamento e notas'),h('label',{},'Escudo'),sl('esc',['Escudo pequeno','Escudo médio','Escudo grande']),h('label',{},'Armadura'),sl('arm',['Armadura leve','Armadura média','Armadura pesada']),
+ return h('div',{class:'card'},h('h2',{},'Equipamento e notas'),h('label',{},'Ícone do personagem (foto ou imagem)'),h('input',{type:'file',accept:'image/*',onchange:e=>e.target.files[0]&&upImg(f,e.target.files[0])}),h('label',{},'Escudo'),sl('esc',['Escudo pequeno','Escudo médio','Escudo grande']),h('label',{},'Armadura'),sl('arm',['Armadura leve','Armadura média','Armadura pesada']),
   h('p',{class:'mu',style:'font-size:15px'},`Defender +${eqv(f,0)} · RD ${eqv(f,1)} · Destreza ${eqv(f,2)}`),ta('vant','Vantagens'),ta('desv','Desvantagens'),ta('def','Deficiências físicas'))}
-S.cb={a:'',t:'',w:2,at:'fis',r:'e',m:''};
-function iniRoll(){const m=S.mesa.ini||{},l=S.fichas.map(f=>({n:f.nome,v:d12()+f.attr.des+eqv(f,2)})).concat((m.npc||[]).map(n=>({n:n.n,v:d12()+n.b}))).sort((a,b)=>b.v-a.v);
- patch(P(S.code),{ini:{l,t:0,r:1,npc:m.npc||[]}});addLog('Iniciativa: '+l.map(x=>x.n+' '+x.v).join(' › '),'roll')}
-function iniNext(){const i=S.mesa.ini;let t=i.t+1,r=i.r;if(t>=i.l.length){t=0;r++}patch(P(S.code),{ini:{...i,t,r}})}
-function atacar(){const c=S.cb,A=S.fichas.find(f=>f.id==c.a),T=S.fichas.find(f=>f.id==c.t);if(!A||!T||A==T)return;
+S.cb={a:'',t:'',w:2,at:'fis',r:'e',m:''};S.pc={w:2,at:'fis',m:''};S.nf={n:'',v:8,d:1,f:1,c:0};S.npcs=[];
+function atacar(){const c=S.cb,A=all().find(f=>f.id==c.a),T=all().find(f=>f.id==c.t);if(!A||!T||A==T)return;
  const w=WP[c.w],at=A.attr[c.at]+(A.hab.Combate||0)+(+c.m||0),ra=d12(),ta=ra+at,r=c.r,dr=d12();let dv,lab,pct,ref=0,ct='';
  if(r=='e'){dv=dr+T.attr.des+eqv(T,2);lab='Esquivar';pct=ta>dv?1:0}
  else if(r=='c'){dv=dr+Math.max(T.attr.fis,T.attr.des)+(T.hab.Combate||0);lab='Contra-atacar';pct=ta>=dv?1:0;if(!pct)ct=' — o contra-ataque vence'}
@@ -135,12 +139,34 @@ function atacar(){const c=S.cb,A=S.fichas.find(f=>f.id==c.a),T=S.fichas.find(f=>
  const dd=dn(fc),bruto=Math.floor(dd*pct),dano=pct?Math.max(0,bruto-eqv(T,1)):0;
  addLog(`${A.nome} ataca ${T.nome} (${w[0]}, d${fc}): ataque ${ra}+${at}=${ta} × ${lab} ${dr}+${dv-dr}=${dv} — dano ${dd}${pct&&pct<1?' ×'+pct*100+'%':''}${eqv(T,1)&&pct?' − RD '+eqv(T,1):''} = ${ref?'refletido '+dd:dano}${ct}`,'roll',dano||ref?'bad':'ok');
  if(ref)adjust(A,'vida',-dd);else if(dano)adjust(T,'vida',-dano)}
-function combate(){const m=S.mesa,i=m.ini||{l:[],t:0,r:1,npc:[]},c=S.cb,so=(k,ls,v)=>h('select',{onchange:e=>c[k]=e.target.value},ls.map(([a,b])=>h('option',{value:a,selected:a==v},b)));
- const fl=[['','—'],...S.fichas.map(f=>[f.id,f.nome])];let nn=h('input',{placeholder:'Nome do inimigo'}),nb=h('input',{type:'number',placeholder:'Bônus (Destreza)'});
- return h('div',{class:'grid g2'},h('div',{class:'card'},h('h2',{},'Iniciativa — rodada '+(i.r||1)),i.l.length?i.l.map((x,k)=>h('div',{class:'ent'+(k==i.t?' ok':'')},(k==i.t?'▶ ':'')+x.n+' — '+x.v)):h('p',{class:'mu'},'Nenhuma iniciativa rolada.'),
-  gm()&&h('div',{style:'margin-top:10px'},h('div',{class:'row'},h('button',{class:'btn sm',onclick:iniRoll},'Rolar (1d12 + Destreza)'),h('button',{class:'btn s sm',onclick:()=>i.l.length&&iniNext()},'Próximo')),h('label',{},'Adicionar inimigo'),h('div',{class:'row'},nn,nb,h('button',{class:'btn s sm',onclick:()=>nn.value&&patch(P(S.code),{ini:{...i,npc:[...(i.npc||[]),{n:nn.value,b:+nb.value||0}]}})},'+')),(i.npc||[]).length>0&&h('button',{class:'btn s sm',style:'margin-top:8px',onclick:()=>patch(P(S.code),{ini:{l:[],t:0,r:1,npc:[]}})},'Limpar tudo'))),
-  gm()?h('div',{class:'card'},h('h2',{},'Ataque'),h('label',{},'Atacante'),so('a',fl,c.a),h('label',{},'Alvo'),so('t',fl,c.t),h('label',{},'Arma'),so('w',WP.map((w,k)=>[k,w[0]+' (d'+w[1]+')']),c.w),h('label',{},'Atributo do ataque'),so('at',[['fis','Físico'],['des','Destreza']],c.at),
-   h('label',{},'Reação do alvo'),so('r',[['e','Esquivar (Destreza)'],['c','Contra-atacar'],['d','Defender (Físico)']],c.r),h('label',{},'Modificador'),h('input',{type:'number',value:c.m,oninput:e=>c.m=e.target.value}),h('div',{style:'margin-top:12px'},h('button',{class:'btn',onclick:atacar},'Resolver ataque'))):registro())}
+const ord=()=>all().filter(x=>x.iv!=null).sort((a,b)=>b.iv-a.iv);
+function rolaIni(f){const v=d12()+(f.attr.des||0)+eqv(f,2);setF(f,{iv:v});addLog(`${f.nome} rolou iniciativa: ${v}`,'roll')}
+function iniAll(){const l=all().map(f=>({f,v:d12()+(f.attr.des||0)+eqv(f,2)})).sort((a,b)=>b.v-a.v);if(!l.length)return;l.forEach(x=>setF(x.f,{iv:x.v}));patch(P(S.code),{ct:l[0].f.id,cr:1});addLog('Iniciativa: '+l.map(x=>x.f.nome+' '+x.v).join(' › '),'roll')}
+function iniNext(){const o=ord();if(!o.length)return;const m=S.mesa,i=o.findIndex(x=>x.id==m.ct),n=(i+1)%o.length,r=(m.cr||1)+(n==0?1:0);patch(P(S.code),{ct:o[n].id,cr:r});addLog(`Rodada ${r} — vez de ${o[n].nome}`,'sys')}
+function iniEnd(){all().forEach(f=>f.iv!=null&&setF(f,{iv:null}));patch(P(S.code),{ct:'',cr:0});addLog('Combate encerrado','sys')}
+function addNpc(){const n=S.nf;if(!n.n.trim())return toast('Dê um nome ao inimigo.');const id=rid(6);put(P(S.code)+'/npcs/'+id,{n:n.n.trim(),vida:+n.v||1,vmax:+n.v||1,des:+n.d||0,fis:+n.f||0,cb:+n.c||0,iv:null});S.nf={n:'',v:8,d:1,f:1,c:0};addLog('Inimigo entrou: '+n.n.trim(),'sys')}
+function linha(x,m,gmv){const on=m.ct==x.id;return h('div',{class:'ent'+(on?' ok':''),style:'display:flex;align-items:center;gap:6px'},h('span',{},on?'▶':''),av(x,34),h('b',{style:'flex:1'},x.nome+(x.npc?' (inimigo)':'')),h('span',{class:'cz'},String(x.iv)))}
+function selF(k,ls,v,o){return h('select',{onchange:e=>o[k]=e.target.value},ls.map(([a,b])=>h('option',{value:a,selected:a==v},b)))}
+function iniCard(m,gmv){const o=ord();return h('div',{class:'card'},h('h2',{},'Iniciativa'+(m.cr?' — rodada '+m.cr:'')),o.length?o.map(x=>linha(x,m)):h('p',{class:'mu'},'Ninguém rolou iniciativa ainda.'),
+ gmv?h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn sm',onclick:iniAll},'Rolar todos'),h('button',{class:'btn s sm',onclick:iniNext},'Próximo turno'),h('button',{class:'btn s sm',onclick:iniEnd},'Encerrar')):null)}
+function combateGM(){const m=S.mesa,c=S.cb,n=S.nf,fl=[['','—'],...all().map(f=>[f.id,f.nome+(f.npc?' (inimigo)':'')])],inp=(k,t,ph)=>h('input',{type:t,placeholder:ph,value:n[k],oninput:e=>n[k]=e.target.value});
+ return h('div',{class:'grid g2'},h('div',{},iniCard(m,true),
+  h('div',{class:'card'},h('h2',{},'Inimigos'),S.npcs.map(x=>h('div',{class:'ent'},h('b',{},x.nome+' '),h('small',{},`Des ${x.attr.des} · Fís ${x.attr.fis} · Combate ${x.hab.Combate}`),barra(x,'vida','var(--rd)'),h('button',{class:'btn s sm',onclick:()=>del(fp(x))},'Remover'))),
+   h('label',{},'Novo inimigo'),inp('n','text','Nome'),h('div',{class:'row'},h('div',{},h('label',{},'Vida'),inp('v','number','')),h('div',{},h('label',{},'Destreza'),inp('d','number','')),h('div',{},h('label',{},'Físico'),inp('f','number','')),h('div',{},h('label',{},'Combate'),inp('c','number',''))),
+   h('div',{style:'margin-top:10px'},h('button',{class:'btn',onclick:()=>{addNpc();render()}},'Adicionar inimigo')))),
+  h('div',{class:'card'},h('h2',{},'Resolver ataque'),h('label',{},'Atacante'),selF('a',fl,c.a,c),h('label',{},'Alvo'),selF('t',fl,c.t,c),h('label',{},'Arma'),selF('w',WP.map((w,k)=>[k,w[0]+' (d'+w[1]+')']),c.w,c),h('label',{},'Atributo do ataque'),selF('at',[['fis','Físico'],['des','Destreza']],c.at,c),
+   h('label',{},'Reação do alvo'),selF('r',[['e','Esquivar (Destreza)'],['c','Contra-atacar'],['d','Defender (Físico)']],c.r,c),h('label',{},'Modificador'),h('input',{type:'number',value:c.m,oninput:e=>c.m=e.target.value}),h('div',{style:'margin-top:12px'},h('button',{class:'btn',onclick:atacar},'Resolver ataque'))))}
+function pAtk(){const f=myF(),c=S.pc,w=WP[c.w],a=f.attr[c.at]+(f.hab.Combate||0)+(+c.m||0),r=d12();let fc=w[1];const i=LAD.indexOf(fc);if(w[2]&&f.attr.fis>=w[2]&&i<5)fc=LAD[i+1];const dd=dn(fc);addLog(`${f.nome} ataca (${w[0]}): ${r}+${a} = ${r+a} — dano d${fc}: ${dd}`,'roll')}
+function pRea(k){const f=myF(),m=+S.pc.m||0,r=d12(),b=k=='e'?f.attr.des+eqv(f,2):k=='c'?Math.max(f.attr.fis,f.attr.des)+(f.hab.Combate||0):f.attr.fis+eqv(f,0);addLog(`${f.nome} ${{e:'esquiva',c:'contra-ataca',d:'defende'}[k]}: ${r}+${b}${m?(m>0?'+':'')+m:''} = ${r+b+m}`,'roll')}
+function combateP(){const f=myF(),m=S.mesa;if(!f)return h('div',{class:'card'},h('p',{},'Crie sua ficha na aba Ficha para usar o combate.'));const c=S.pc,vez=m.ct==uid;
+ return h('div',{class:'grid g2'},h('div',{},
+  h('div',{class:'card',style:vez?'border-color:var(--g2);box-shadow:0 0 0 2px #c9a24a66':''},h('h2',{},av(f,48),f.nome),vez&&h('p',{class:'crit',style:'margin:0 0 8px'},'▶ É a sua vez!'),barra(f,'vida','var(--rd)'),barra(f,'foco','var(--bl)'),
+   h('p',{class:'mu',style:'font-size:15px;margin:6px 0 0'},`Defender +${eqv(f,0)} · RD ${eqv(f,1)} · Destreza ${eqv(f,2)}`),h('div',{style:'margin-top:10px'},h('button',{class:'btn',onclick:()=>rolaIni(f)},f.iv!=null?'Rolar iniciativa de novo ('+f.iv+')':'Rolar minha iniciativa'))),
+  iniCard(m,false)),
+  h('div',{class:'card'},h('h2',{},'Minhas ações'),h('label',{},'Arma'),selF('w',WP.map((w,k)=>[k,w[0]+' (d'+w[1]+')']),c.w,c),h('label',{},'Atributo do ataque'),selF('at',[['fis','Físico'],['des','Destreza']],c.at,c),h('label',{},'Modificador'),h('input',{type:'number',value:c.m,oninput:e=>c.m=e.target.value}),
+   h('div',{style:'margin-top:12px'},h('button',{class:'btn',onclick:pAtk},'Atacar')),h('h2',{style:'margin-top:16px'},'Reações'),
+   h('div',{class:'row'},h('button',{class:'btn s sm',onclick:()=>pRea('e')},'Esquivar'),h('button',{class:'btn s sm',onclick:()=>pRea('d')},'Defender'),h('button',{class:'btn s sm',onclick:()=>pRea('c')},'Contra-atacar')),
+   h('p',{class:'mu',style:'font-size:14px;margin-top:10px'},'Os resultados vão para o registro da mesa e o Cronista decide o dano.')))}
 function chAt(f,k,d){const v=clamp(f.attr[k]+d,1,5);if(v==f.attr[k])return;const a={...f.attr,[k]:v};const o={attr:a};
  o.vida=Math.min(f.vida,5+a.fis);o.foco=Math.min(f.foco,5+a.von);setF(f,o)}
 function sessoes(){const ss=(S.mesa.sessoes||[]).slice().sort((a,b)=>(a.d||'')>(b.d||'')?1:-1);let t=h('input',{placeholder:'Título da sessão'}),d=h('input',{type:'datetime-local'}),n=h('textarea',{rows:2,placeholder:'Notas, local, resumo…'});
@@ -148,7 +174,7 @@ function sessoes(){const ss=(S.mesa.sessoes||[]).slice().sort((a,b)=>(a.d||'')>(
  return h('div',{class:'grid g3'},h('div',{},h('div',{class:'card'},h('h2',{},'Sessões'),ss.length?ss.map(s=>h('div',{class:'ent'},h('b',{},s.t),h('small',{},s.d?new Date(s.d).toLocaleString('pt-BR',{dateStyle:'full',timeStyle:'short'}):'Sem data'),s.n&&h('div',{},s.n),gm()&&h('button',{class:'btn s sm',style:'margin-top:6px',onclick:()=>save((S.mesa.sessoes||[]).filter(x=>x.id!=s.id))},'Remover'))):h('p',{class:'mu'},'Nenhuma sessão marcada.'))),
   gm()&&h('div',{class:'card'},h('h2',{},'Marcar nova sessão'),t,h('label',{},'Data e hora'),d,h('label',{},'Notas'),n,h('div',{style:'margin-top:12px'},h('button',{class:'btn',onclick:()=>{if(t.value.trim())save([...(S.mesa.sessoes||[]),{id:rid(),t:t.value.trim(),d:d.value,n:n.value.trim()}])}},'Adicionar'))))}
 function app(){const T=[['mesa','Mesa'],['ficha','Ficha'],['jog','Jogadores'],['cb','Combate'],['ses','Sessões']];
- const body=S.tab=='mesa'?h('div',{class:'grid g2'},rolador(),registro()):S.tab=='ficha'?ficha():S.tab=='cb'?combate():S.tab=='jog'?h('div',{class:'grid g3'},S.fichas.length?S.fichas.map(cartao):h('p',{class:'mu'},'Ainda não há personagens na mesa.')):sessoes();
+ const body=S.tab=='mesa'?h('div',{class:'grid g2'},rolador(),registro()):S.tab=='ficha'?ficha():S.tab=='cb'?(gm()?combateGM():combateP()):S.tab=='jog'?h('div',{class:'grid g3'},S.fichas.length?S.fichas.map(cartao):h('p',{class:'mu'},'Ainda não há personagens na mesa.')):sessoes();
  return h('div',{},h('header',{},h('h1',{},S.mesa.nome),h('span',{class:'tag'},gm()?'CRONISTA':'JOGADOR'),h('span',{class:'tag',title:'Código da mesa'},'MESA '+S.code),h('span',{class:'tag m'},DB?'SINCRONIZADO':'LOCAL'),gm()&&h('button',{class:'btn s sm',onclick:expo},'Exportar'),gm()&&h('button',{class:'btn s sm',onclick:impo},'Importar'),h('button',{class:'btn s sm',onclick:sair},'Sair')),
   h('nav',{},T.map(([k,n])=>h('button',{class:S.tab==k?'on':'',onclick:()=>{S.tab=k;render()}},n))),h('main',{},body))}
 function render(){const y=scrollY,a=document.activeElement,keep=a&&(a.tagName=='INPUT'||a.tagName=='TEXTAREA');if(keep&&a.dataset&&0)return;
